@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fintual Portfolio Challenge — Conversation Export</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --ink: #202733;
+      --muted: #667085;
+      --line: #dfe5ee;
+      --user: #eaf2ff;
+      --assistant: #f2f7f3;
+      --accent: #2457d6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    main { max-width: 980px; margin: 0 auto; padding: 48px 20px 72px; }
+    header { margin-bottom: 36px; }
+    h1 { margin: 0 0 8px; font-size: 2rem; line-height: 1.2; }
+    .subtitle { color: var(--muted); margin: 0; }
+    .message {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin: 18px 0;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(16, 24, 40, .04);
+    }
+    .message.user { border-left: 4px solid var(--accent); }
+    .message.assistant { border-left: 4px solid #36a269; }
+    .message-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 18px;
+      background: var(--user);
+      border-bottom: 1px solid var(--line);
+      font-weight: 700;
+    }
+    .assistant .message-header { background: var(--assistant); }
+    .message-body { padding: 18px 20px; }
+    .message-body > :first-child { margin-top: 0; }
+    .message-body > :last-child { margin-bottom: 0; }
+    h2, h3 { line-height: 1.3; }
+    h2 { margin-top: 1.5em; }
+    ul, ol { padding-left: 1.5em; }
+    code { background: #eef1f5; border-radius: 4px; padding: 2px 5px; }
+    pre {
+      overflow-x: auto;
+      background: #18212f;
+      color: #f2f4f7;
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    pre code { background: transparent; padding: 0; }
+    blockquote { border-left: 3px solid var(--line); color: var(--muted); margin-left: 0; padding-left: 16px; }
+    footer { color: var(--muted); font-size: .9rem; margin-top: 40px; }
+    @media print {
+      body { background: #fff; }
+      main { max-width: none; padding: 0; }
+      .message { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Fintual Portfolio Challenge</h1>
+    <p class="subtitle">Conversation export · HTML format · December 23, 2026</p>
+  </header>
+
+  <article class="message user">
+    <div class="message-header"><span>User</span><span>Request</span></div>
+    <div class="message-body">
+      <p>Generate a file named <code>AGENTS.md</code> that serves as a contributor guide for this repository. Check whether it already exists before writing. The guide must be titled “Repository Guidelines”, use Markdown headings, remain concise, and cover project structure, build/test commands, coding style, testing guidelines, and commit/pull request conventions.</p>
+    </div>
+  </article>
+
+  <article class="message assistant">
+    <div class="message-header"><span>Assistant</span><span>Initial review</span></div>
+    <div class="message-body">
+      <p>The directory was empty: it contained no source code, tests, configuration, or Git history. <code>AGENTS.md</code> did not exist. The assistant requested the correct repository context before creating a generic guide.</p>
+    </div>
+  </article>
+
+  <article class="message user">
+    <div class="message-header"><span>User</span><span>Assignment context</span></div>
+    <div class="message-body">
+      <p>The take-home assignment is to model a Portfolio containing Stocks with target allocation percentages. Constraints: Java 21, Maven, JUnit 5, <code>BigDecimal</code>, no Spring Boot or unnecessary dependencies. Stock exposes a current-price method receiving the latest available price. Portfolio calculates required purchases and sales to rebalance holdings.</p>
+      <p>The requested first step was domain analysis, a minimal model, responsibilities, the rebalancing algorithm, edge cases, precision policy, and a test strategy—without writing code.</p>
+    </div>
+  </article>
+
+  <article class="message assistant">
+    <div class="message-header"><span>Assistant</span><span>Design proposal</span></div>
+    <div class="message-body">
+      <h2>Initial design</h2>
+      <p>The proposal identified ambiguities around holdings, cash, fractional shares, price semantics, fees, execution ordering, and allocation validation. It initially proposed <code>Stock</code>, <code>Holding</code>, <code>Portfolio</code>, and <code>Trade</code>, with cash and execution explicitly out of scope for a simple interview solution.</p>
+      <p>The algorithm was defined as:</p>
+      <ol>
+        <li>Validate stocks, allocations, quantities, prices, and cash assumptions.</li>
+        <li>Calculate current value as quantity multiplied by price.</li>
+        <li>Calculate target value from total value and target allocation.</li>
+        <li>Convert the value difference into buy or sell quantities.</li>
+      </ol>
+    </div>
+  </article>
+
+  <article class="message user">
+    <div class="message-header"><span>User</span><span>Design simplification</span></div>
+    <div class="message-body">
+      <p>The design was simplified to three classes: <code>Stock</code>, <code>Portfolio</code>, and <code>Trade</code>. Cash, fees, taxes, slippage, execution, and external services were removed. Stock must represent a position with symbol and current share quantity. Portfolio owns stocks and target allocations. Fractional shares are allowed, with eight-decimal final quantities using <code>HALF_EVEN</code>.</p>
+    </div>
+  </article>
+
+  <article class="message assistant">
+    <div class="message-header"><span>Assistant</span><span>Approved design</span></div>
+    <div class="message-body">
+      <h2>Final domain model</h2>
+      <ul>
+        <li><strong>Stock:</strong> immutable symbol and current quantity. <code>currentPrice(latestAvailablePrice)</code> validates and returns the externally supplied price.</li>
+        <li><strong>Portfolio:</strong> owns the stock collection and target allocation map. Rebalancing does not mutate it.</li>
+        <li><strong>Trade:</strong> immutable stock, side (<code>BUY</code>/<code>SELL</code>), and positive quantity.</li>
+      </ul>
+      <p>The algorithm calculates total current value, target value per stock, value difference, and quantity difference. Zero current holdings with a positive target generate a buy; positive holdings with zero allocation generate a full sell; a zero-total portfolio generates no trades.</p>
+      <p>Intermediate calculations remain unrounded. Final trade quantities are rounded to eight decimals using <code>RoundingMode.HALF_EVEN</code>.</p>
+    </div>
+  </article>
+
+  <article class="message user">
+    <div class="message-header"><span>User</span><span>Implementation approval</span></div>
+    <div class="message-body">
+      <p>The design was approved. The requested implementation used Java 21, Maven, JUnit 5, and <code>BigDecimal</code>, with meaningful validation, unit tests, a README, and a complete test-suite run. No unnecessary frameworks or abstractions were allowed.</p>
+    </div>
+  </article>
+
+  <article class="message assistant">
+    <div class="message-header"><span>Assistant</span><span>Implementation</span></div>
+    <div class="message-body">
+      <p>Implemented:</p>
+      <ul>
+        <li><code>Stock</code>, <code>Portfolio</code>, and <code>Trade</code>.</li>
+        <li>Maven configuration with Java release 21, JUnit 5, compiler plugin, and Surefire.</li>
+        <li>Validation for symbols, quantities, allocations, prices, duplicate stocks, and exact allocation coverage.</li>
+        <li>Eight-decimal final trade quantities with <code>HALF_EVEN</code>.</li>
+        <li>README and contributor guide.</li>
+        <li>Unit tests for normal cases, invalid input, rounding, immutability, and zero-total behavior.</li>
+      </ul>
+      <p>At that point Maven and Java were unavailable in the environment, so successful compilation was not claimed.</p>
+    </div>
+  </article>
+
+  <article class="message user">
+    <div class="message-header"><span>User</span><span>Verification and wrapper</span></div>
+    <div class="message-body">
+      <p>The user requested a Maven Wrapper, static verification of Java 21 compatibility, review of all tests, mathematical review of buy/sell calculations and rounding, and exact local verification commands—without claiming tests passed unless executed.</p>
+    </div>
+  </article>
+
+  <article class="message assistant">
+    <div class="message-header"><span>Assistant</span><span>Wrapper and review</span></div>
+    <div class="message-body">
+      <p>Added Maven Wrapper 3.3.4 in <code>only-script</code> mode, configured Maven 3.9.11, pinned the compiler plugin, and updated the README with verification commands.</p>
+      <p>A concrete precision issue was found: a position with more than eight decimals could produce a rounded sell larger than the held quantity. Stock quantities were therefore limited to eight decimal places. Additional tests covered non-uniform prices, both directions of <code>HALF_EVEN</code> rounding, deterministic order, and precision validation.</p>
+    </div>
+  </article>
+
+  <article class="message user">
+    <div class="message-header"><span>User</span><span>Trade invariant review</span></div>
+    <div class="message-body">
+      <p>Strengthen Trade validation so a SELL cannot exceed the current quantity held by its Stock. Add tests for a valid full-position sale and an invalid oversized sale. Review other invariants without introducing classes or dependencies.</p>
+    </div>
+  </article>
+
+  <article class="message assistant">
+    <div class="message-header"><span>Assistant</span><span>Trade invariant</span></div>
+    <div class="message-body">
+      <p>Added validation that rejects a SELL quantity greater than the Stock’s current quantity, while allowing a full-position sale. Added both requested tests. The remaining domain invariants were reviewed and no other critical gaps were found.</p>
+    </div>
+  </article>
+
+  <article class="message user">
+    <div class="message-header"><span>User</span><span>Environment update</span></div>
+    <div class="message-body">
+      <p>Java and Maven were installed using Homebrew.</p>
+    </div>
+  </article>
+
+  <article class="message assistant">
+    <div class="message-header"><span>Assistant</span><span>Test execution</span></div>
+    <div class="message-body">
+      <p>Maven detected the Homebrew JDK. The first test run compiled successfully but exposed an incorrect expectation in the zero-current-holdings test: the rebalance correctly generated both a BUY and a SELL. After correcting that test, the complete suite passed:</p>
+      <pre><code>Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS</code></pre>
+      <p>The project compiled with <code>javac --release 21</code> using the installed JDK.</p>
+    </div>
+  </article>
+
+  <article class="message user">
+    <div class="message-header"><span>User</span><span>GitHub upload</span></div>
+    <div class="message-body">
+      <p>Upload the project to <code>git@github.com:HiLucho/fintual-portfolio-challenge.git</code>.</p>
+    </div>
+  </article>
+
+  <article class="message assistant">
+    <div class="message-header"><span>Assistant</span><span>GitHub upload</span></div>
+    <div class="message-body">
+      <p>The repository was initialized locally on <code>main</code>. The existing remote initial commit, MIT license, and README were preserved. The implementation, Maven Wrapper, tests, documentation, and contributor guide were committed.</p>
+      <p>GitHub initially rejected the push because the commit used a private email address. The unpublished local commit was recreated with the account’s GitHub noreply address, then pushed successfully without force-push:</p>
+      <pre><code>7acdeb3 (HEAD -&gt; main, origin/main) Implement portfolio rebalancing challenge</code></pre>
+      <p>The working tree was clean after the push.</p>
+    </div>
+  </article>
+
+  <footer>
+    Export note: this readable export includes the conversation’s user and assistant messages. Internal tool payloads and transient execution logs are omitted.
+  </footer>
+</main>
+</body>
+</html>
