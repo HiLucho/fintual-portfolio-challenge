@@ -36,4 +36,4 @@ java -version
 ./mvnw clean test
 ```
 
-The Java version must report 21 or newer. On Windows, use `mvnw.cmd clean test` instead.
+The project targets Java 21 and requires a JDK 21 or newer. On Windows, use `mvnw.cmd clean test` instead.
